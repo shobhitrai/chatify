@@ -78,23 +78,20 @@ public class ChatServiceImpl implements ChatService {
                 return;
 
             Date date = Util.getCurrentDateTime();
-            ChatDto dataForReceiver = ChatDto.builder().senderId(userId).receiverId(receiverId)
-                    .type(MessageConstant.TEXT).message(message).createdAt(date).build();
+            Chat chat = Chat.builder().senderId(userId).receiverId(receiverId).type(MessageConstant.TEXT)
+                    .message(message).createdAt(date).isActive(true).build();
+            chatDao.save(chat);
 
             if (SocketUtil.isUserConnected(receiverId)) {
+                ChatDto dataForReceiver = ChatDto.builder().senderId(userId).receiverId(receiverId)
+                        .type(MessageConstant.TEXT).message(message).createdAt(date).build();
                 socketResponse = SocketResponse.builder().userId(receiverId).status(StatusConstant.SUCCESS_CODE)
                         .data(dataForReceiver).type(SocketConstant.RECEIVED_TEXT_MESSAGE).build();
                 SocketUtil.send(socketResponse);
             } else {
                 contactDao.incrementUnseenMsg(receiverId, userId);
             }
-
-            Chat chat = Chat.builder().senderId(userId).receiverId(receiverId).type(MessageConstant.TEXT)
-                    .message(message).createdAt(date).isActive(true).build();
-            chatDao.save(chat);
-
         } catch (Exception e) {
-            e.printStackTrace();
             log.error("Error in sendTextMessage: {}", e.getMessage());
             socketResponse = SocketResponse.builder().userId(userId).status(StatusConstant.INTERNAL_SERVER_ERROR_CODE)
                     .message(MessageConstant.SOMETHING_WENT_WRONG).type(SocketConstant.ACK_TEXT_MESSAGE).build();

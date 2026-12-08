@@ -1,3 +1,4 @@
+
 $(document).on('click', '.clear-history-btn', function () {
     if(!chatOpenIsChatAvailable)
         return;
