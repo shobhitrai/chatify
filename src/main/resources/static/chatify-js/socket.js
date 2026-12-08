@@ -114,6 +114,14 @@ try {
          offlineNotification(payload);
          break;
 
+      case "ackClearChat":
+         clearChat(payload);
+         break;
+
+      case "resClearChat":
+         resClearChat(payload);
+         break;
+
       default:
          console.warn("Unknown payload type:", payload.type);
    }
