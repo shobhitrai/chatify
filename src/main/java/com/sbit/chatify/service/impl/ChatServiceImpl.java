@@ -103,6 +103,26 @@ public class ChatServiceImpl implements ChatService {
     @Override
     public void clearChat(String userId, ContactDto contactDto) {
         chatDao.inactiveChats(userId, contactDto.getContactId());
+        SocketResponse socketResponse = null;
+        try {
+            chatDao.inactiveChats(userId, contactDto.getContactId());
+            //For sender
+            socketResponse = SocketResponse.builder().userId(userId).status(StatusConstant.SUCCESS_CODE)
+                    .data(contactDto.getContactId()).type(SocketConstant.ACK_CLEAR_CHAT).build();
+        } catch (Exception e) {
+            log.error("Error in clearChat: {}", e.getMessage());
+            socketResponse = SocketResponse.builder().userId(userId).status(StatusConstant.INTERNAL_SERVER_ERROR_CODE)
+                    .message(MessageConstant.SOMETHING_WENT_WRONG).type(SocketConstant.ACK_CLEAR_CHAT).build();
+        }
+        SocketUtil.send(socketResponse);
+
+        //For receiver
+        if (SocketUtil.isUserConnected(contactDto.getContactId())) {
+            socketResponse = SocketResponse.builder().userId(contactDto.getContactId())
+                    .status(StatusConstant.SUCCESS_CODE).data(userId)
+                    .type(SocketConstant.RECEIVED_CLEAR_CHAT).build();
+            SocketUtil.send(socketResponse);
+        }
     }
 
     private boolean isFriend(String userId, String contactId) {

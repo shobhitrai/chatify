@@ -217,3 +217,23 @@ function loadChatMessages(data) {
    populateChat(chatWindow, other.userId, other.profileImage, other.firstName, other.lastName, other.isOnline);
 }
 
+function clearChat(payload) {
+   if (payload.status === 100 && chatOpenUserId === payload.data) {
+      chatOpenIsChatAvailable = false;
+      $('#chatgroup-' + chatOpenUserId).find('.data p').text('');
+      populateChat(displayNoChatScreen(), chatOpenUserId, chatOpenProfileImage, chatOpenFirstName, chatOpenLastName, chatOpenIsOnline);
+   } else {
+      alert("Unable to clear chat, Please try again later.");
+   }
+}
+
+function resClearChat(payload) {
+   if(payload.status === 100) {
+      $('#chatgroup-' + payload.data).find('.data p').text('');
+      if(chatOpenUserId === payload.data) {
+         chatOpenIsChatAvailable = false;
+         populateChat(displayNoChatScreen(), chatOpenUserId, chatOpenProfileImage, chatOpenFirstName, chatOpenLastName, chatOpenIsOnline);
+      }
+   }
+}
+
