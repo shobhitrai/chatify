@@ -38,6 +38,8 @@ $(document).on('click', '.bottom .send', async function () {
    globalAppendMessage(context);
 
    $('#chatgroup-' + chatOpenUserId).find('.data p').text(message);
+   if(!chatOpenIsChatAvailable)
+      chatOpenIsChatAvailable = true;
 
    try {
       await sendMessageToSocket(message);

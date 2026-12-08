@@ -6,6 +6,11 @@ function receivedTextMessage(payload) {
 
       globalCreateChatGroupIfNotExists(senderId, new Date(createdAt), message);
       if (chatOpenUserId === senderId) {
+
+         if(!chatOpenIsChatAvailable) {
+            chatOpenIsChatAvailable = true;
+         }
+
       $('#chatgroup-' + senderId).find('.data p').text(message);
          const time = globalGetChatTimeByTimeStamp(createdAt);
          const context = `
@@ -212,7 +217,8 @@ function loadChatMessages(data) {
         </div>
       `;
    } else {
-        chatWindow = displayNoChatScreen();
+        const pTextMessage = "Seems people are shy to start the chat. Break the ice send the first message.";
+        chatWindow = displayNoChatScreen(pTextMessage);
    }
    populateChat(chatWindow, other.userId, other.profileImage, other.firstName, other.lastName, other.isOnline);
 }
@@ -221,7 +227,9 @@ function clearChat(payload) {
    if (payload.status === 100 && chatOpenUserId === payload.data) {
       chatOpenIsChatAvailable = false;
       $('#chatgroup-' + chatOpenUserId).find('.data p').text('');
-      populateChat(displayNoChatScreen(), chatOpenUserId, chatOpenProfileImage, chatOpenFirstName, chatOpenLastName, chatOpenIsOnline);
+      const pTextMessage = "You deleted older chats with " + chatOpenFirstName;
+      populateChat(displayNoChatScreen(pTextMessage), chatOpenUserId, chatOpenProfileImage,
+          chatOpenFirstName, chatOpenLastName, chatOpenIsOnline);
    } else {
       alert("Unable to clear chat, Please try again later.");
    }
@@ -232,7 +240,9 @@ function resClearChat(payload) {
       $('#chatgroup-' + payload.data).find('.data p').text('');
       if(chatOpenUserId === payload.data) {
          chatOpenIsChatAvailable = false;
-         populateChat(displayNoChatScreen(), chatOpenUserId, chatOpenProfileImage, chatOpenFirstName, chatOpenLastName, chatOpenIsOnline);
+         const pTextMessage = chatOpenFirstName + " deleted older chats.";
+         populateChat(displayNoChatScreen(pTextMessage), chatOpenUserId, chatOpenProfileImage,
+             chatOpenFirstName, chatOpenLastName, chatOpenIsOnline);
       }
    }
 }

@@ -5,7 +5,6 @@ $(document).on('click', '.clear-history-btn', function () {
     $('#clear-chat-modal').modal('show');
 });
 
-
 $(document).on('click', '#clear-chat-confirm', function () {
     $('#clear-chat-modal').modal('hide');
     const payload = {
@@ -17,3 +16,11 @@ $(document).on('click', '#clear-chat-confirm', function () {
     }
     webSocket.send(JSON.stringify(socketReq));
 });
+
+$(document).on('click', '.block-contact-btn', function () {
+
+});
+
+
+
+

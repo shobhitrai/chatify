@@ -1,11 +1,11 @@
-function displayNoChatScreen() {
+function displayNoChatScreen(pTextMessage) {
     const temp = `
             <div class="content empty">
                <div class="container">
                   <div class="col-md-12">
                      <div class="no-messages">
                         <i class="material-icons md-48">forum</i>
-                        <p>Seems people are shy to start the chat. Break the ice send the first message.</p>
+                        <p>${pTextMessage}</p>
                      </div>
                   </div>
                </div>
