@@ -77,6 +77,11 @@ public class SocketServiceImpl implements SocketService {
     public void closeConnection(WebSocketSession session, CloseStatus status) {
         String userId = SocketUtil.getUserIdFromConnection(session);
 
+        if(userId == null) {
+            log.info("WebSocket already closed on transport error");
+            return;
+        }
+
         log.info("WebSocket closing | userId={} | code={} | reason={}",
                 userId, status.getCode(), status.getReason());
 
