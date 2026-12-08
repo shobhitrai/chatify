@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.socket.CloseStatus;
 import org.springframework.web.socket.WebSocketSession;
 
+import java.io.EOFException;
 import java.io.IOException;
 import java.util.Optional;
 
@@ -60,27 +61,22 @@ public class SocketServiceImpl implements SocketService {
 
     @Override
     public void transportError(WebSocketSession session, Throwable exception) {
+        log.debug("Transport error | sessionId={}" , session.getId());
         if (ApplicationShutdownState.isShuttingDown())
             return;
 
         String userId = SocketUtil.getUserIdFromConnection(session);
 
-        log.error(
-                "WebSocket transport error | userId={} | sessionId={}",
-                userId, session.getId(), exception
-        );
-
-        sendInvalidSessionAndClose(session);
+        if (exception instanceof EOFException) {
+            log.debug("Client disconnected abruptly | sessionId={} | userId={}", session.getId(), userId);
+        } else {
+            log.warn("WebSocket transport error | sessionId={} | userId={}", session.getId(), userId);
+        }
     }
 
     @Override
     public void closeConnection(WebSocketSession session, CloseStatus status) {
         String userId = SocketUtil.getUserIdFromConnection(session);
-
-        if(userId == null) {
-            log.info("WebSocket already closed on transport error");
-            return;
-        }
 
         log.info("WebSocket closing | userId={} | code={} | reason={}",
                 userId, status.getCode(), status.getReason());
