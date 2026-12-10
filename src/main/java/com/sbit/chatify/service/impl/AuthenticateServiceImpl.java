@@ -79,7 +79,6 @@ public class AuthenticateServiceImpl implements AuthenticateService {
             userDetailDao.save(userDetails);
             redirectAttributes.addFlashAttribute(MessageConstant.ERROR, MessageConstant.USER_REGISTERED_SUCCESSFULLY);
         } catch (Exception e) {
-            e.printStackTrace();
             redirectAttributes.addFlashAttribute(MessageConstant.ERROR, MessageConstant.INTERNAL_SERVER_ERROR);
         }
         return PageConstant.REDIRECT_SIGNUP;

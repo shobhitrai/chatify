@@ -16,4 +16,8 @@ public interface ContactDao {
     void incrementUnseenMsg(String userId, String contactId);
 
     void resetUnseenMsg(String userId, String contactId);
+
+    boolean isBlocked(String userId, String contactId);
+
+    void updateBlockStatus(String userId, String contactId, boolean blockStatus, boolean isBlockedByMe);
 }

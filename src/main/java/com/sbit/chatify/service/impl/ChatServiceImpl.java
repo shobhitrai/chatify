@@ -108,7 +108,7 @@ public class ChatServiceImpl implements ChatService {
             chatDao.inactiveChats(userId, contactDto.getContactId());
             //For sender
             socketResponse = SocketResponse.builder().userId(userId).status(StatusConstant.SUCCESS_CODE)
-                    .data(contactDto.getContactId()).type(SocketConstant.ACK_CLEAR_CHAT).build();
+                    .data(contactDto.getContactId()).type(SocketConstant.CLEAR_CHAT).build();
         } catch (Exception e) {
             log.error("Error in clearChat: {}", e.getMessage());
             socketResponse = SocketResponse.builder().userId(userId).status(StatusConstant.INTERNAL_SERVER_ERROR_CODE)
@@ -120,9 +120,48 @@ public class ChatServiceImpl implements ChatService {
         if (SocketUtil.isUserConnected(contactDto.getContactId())) {
             socketResponse = SocketResponse.builder().userId(contactDto.getContactId())
                     .status(StatusConstant.SUCCESS_CODE).data(userId)
-                    .type(SocketConstant.RECEIVED_CLEAR_CHAT).build();
+                    .type(SocketConstant.ACK_CLEAR_CHAT).build();
             SocketUtil.send(socketResponse);
         }
+    }
+
+    @Override
+    public void blockContact(String userId, ContactDto contactDto) {
+        SocketResponse socketResponse = null;
+        try {
+            if (contactDao.isBlocked(userId, contactDto.getContactId())) {
+                socketResponse = SocketResponse.builder().userId(userId)
+                        .status(StatusConstant.FAILURE_CODE).data(userId)
+                        .message("Contact is already blocked")
+                        .type(SocketConstant.BLOCK_CONTACT).build();
+                SocketUtil.send(socketResponse);
+                return;
+            }
+
+            //update sender's contact
+            contactDao.updateBlockStatus(userId, contactDto.getContactId(), true, true);
+            //update receiver's contact
+            contactDao.updateBlockStatus(contactDto.getContactId(), userId, true, false);
+
+            //send update to sender
+            socketResponse = SocketResponse.builder().userId(userId).status(StatusConstant.SUCCESS_CODE)
+                    .type(SocketConstant.BLOCK_CONTACT).build();
+            SocketUtil.send(socketResponse);
+        } catch (Exception e) {
+            log.error("Error in blockContact: {}", e.getMessage());
+            socketResponse = SocketResponse.builder().userId(userId).status(StatusConstant.INTERNAL_SERVER_ERROR_CODE)
+                    .message(MessageConstant.SOMETHING_WENT_WRONG).type(SocketConstant.BLOCK_CONTACT).build();
+            SocketUtil.send(socketResponse);
+        }
+
+        if (SocketUtil.isUserConnected(contactDto.getContactId())) {
+            //send update to receiver
+            socketResponse = SocketResponse.builder().userId(contactDto.getContactId())
+                    .status(StatusConstant.SUCCESS_CODE).data(userId)
+                    .type(SocketConstant.ACK_BLOCK_CONTACT).build();
+            SocketUtil.send(socketResponse);
+        }
+
     }
 
     private boolean isFriend(String userId, String contactId) {

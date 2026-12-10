@@ -71,4 +71,26 @@ public class ContactDaoImpl implements ContactDao {
         update.set("unreadMsgCount", 0);
         mongoTemplate.updateFirst(query, update, Contact.class);
     }
+
+    @Override
+    public boolean isBlocked(String userId, String contactId) {
+        Query query = new Query();
+        query.addCriteria(Criteria.where("userId").is(userId)
+                .and("contactId").is(contactId).and("isBlocked").is(true));
+        return mongoTemplate.exists(query, Contact.class);
+    }
+
+    @Override
+    public void updateBlockStatus(String userId, String contactId, boolean blockStatus, boolean isBlockedByMe) {
+        Query query = Query.query(
+                Criteria.where("userId").is(userId)
+                        .and("contactId").is(contactId)
+        );
+        Update update = new Update();
+        update.set("lastUpdatedAt", Util.getCurrentDateTime());
+        update.set("isBlocked", blockStatus);
+        update.set("isBlockedByMe", isBlockedByMe);
+        mongoTemplate.updateMulti(query, update, Contact.class);
+    }
+
 }

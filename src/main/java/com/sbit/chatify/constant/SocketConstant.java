@@ -26,5 +26,7 @@ public interface SocketConstant {
     String ONLINE_NOTIFICATION = "onlineNotification";
     String CLEAR_CHAT = "clearChat";
     String ACK_CLEAR_CHAT = "ackClearChat";
-    String RECEIVED_CLEAR_CHAT = "resClearChat";
+    String BLOCK_CONTACT = "blockContact";
+    String UNBLOCK_CONTACT = "unblockContact";
+    String ACK_BLOCK_CONTACT = "ackBlockContact";
 }

@@ -49,44 +49,59 @@ public class SocketServiceImpl implements SocketService {
 
     @Override
     public boolean validateHttpSession(WebSocketSession session) {
-        String userId = extractUserId(session);
+        try {
+            String userId = extractUserId(session);
 
-        if (userId == null) {
-            log.warn("Invalid HttpSession detected");
-            sendInvalidSessionAndClose(session);
+            if (userId == null) {
+                log.warn("Invalid HttpSession detected");
+                sendInvalidSessionAndClose(session);
+                return false;
+            }
+            return true;
+        } catch (Exception e) {
+            log.error("Exception in validateHttpSession {}", e.getMessage());
             return false;
         }
-        return true;
     }
 
     @Override
     public void transportError(WebSocketSession session, Throwable exception) {
-        log.debug("Transport error | sessionId={}" , session.getId());
-        if (ApplicationShutdownState.isShuttingDown())
-            return;
+        try {
+            log.debug("Transport error | sessionId={}", session.getId());
+            if (ApplicationShutdownState.isShuttingDown())
+                return;
 
-        String userId = SocketUtil.getUserIdFromConnection(session);
+            String userId = SocketUtil.getUserIdFromConnection(session);
 
-        if (exception instanceof EOFException) {
-            log.debug("Client disconnected abruptly | sessionId={} | userId={}", session.getId(), userId);
-        } else {
-            log.warn("WebSocket transport error | sessionId={} | userId={}", session.getId(), userId);
+            if (exception instanceof EOFException) {
+                log.debug("Client disconnected abruptly | sessionId={} | userId={}", session.getId(), userId);
+            } else {
+                log.warn("WebSocket transport error | sessionId={} | userId={}", session.getId(), userId);
+            }
+        } catch (Exception e) {
+            log.error("Exception in transportError {}", e.getMessage());
         }
+
     }
 
     @Override
     public void closeConnection(WebSocketSession session, CloseStatus status) {
-        String userId = SocketUtil.getUserIdFromConnection(session);
+        try {
+            String userId = SocketUtil.getUserIdFromConnection(session);
 
-        log.info("WebSocket closing | userId={} | code={} | reason={}",
-                userId, status.getCode(), status.getReason());
+            log.info("WebSocket closing | userId={} | code={} | reason={}",
+                    userId, status.getCode(), status.getReason());
 
-        safeClose(session, status);
-        if (ApplicationShutdownState.isShuttingDown()) {
-            log.info("Application is shutting down, skipping offline notification");
-            return;
+            safeClose(session, status);
+            if (ApplicationShutdownState.isShuttingDown()) {
+                log.info("Application is shutting down, skipping offline notification");
+                return;
+            }
+            notificationService.sendOfflineNotificationToContacts(userId);
+        } catch (Exception e) {
+            log.error("Exception in closeConnection {}", e.getMessage());
         }
-        notificationService.sendOfflineNotificationToContacts(userId);
+
     }
 
     /* ================= INTERNAL ================= */

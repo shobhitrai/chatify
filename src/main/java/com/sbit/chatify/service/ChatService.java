@@ -11,4 +11,6 @@ public interface ChatService {
     void sendTextMessage(String userId, ChatDto chatDto);
 
     void clearChat(String userId, ContactDto contactDto);
+
+    void blockContact(String userId, ContactDto contactDto);
 }

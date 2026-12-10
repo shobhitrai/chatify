@@ -18,7 +18,14 @@ $(document).on('click', '#clear-chat-confirm', function () {
 });
 
 $(document).on('click', '.block-contact-btn', function () {
-
+    const payload = {
+        "contactId": chatOpenUserId
+    }
+    const socketReq = {
+        "type": "blockContact",
+        "payload": payload
+    }
+    webSocket.send(JSON.stringify(socketReq));
 });
 
 

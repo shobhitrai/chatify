@@ -112,6 +112,11 @@ public class SocketHandler extends TextWebSocketHandler {
                 chatService.clearChat(userId,
                         mapper.convertValue(socketRequest.getPayload(), ContactDto.class));
                 break;
+
+            case SocketConstant.BLOCK_CONTACT:
+                chatService.blockContact(userId,
+                        mapper.convertValue(socketRequest.getPayload(), ContactDto.class));
+                break;
         }
     }
 

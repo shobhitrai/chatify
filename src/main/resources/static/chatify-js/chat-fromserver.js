@@ -247,3 +247,11 @@ function resClearChat(payload) {
    }
 }
 
+function blockChat(payload) {
+   if(payload.status === 100) {
+
+   } else {
+      alert("Unable to block the user, Please try again after sometime")
+   }
+}
+

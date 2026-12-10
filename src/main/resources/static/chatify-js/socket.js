@@ -114,12 +114,16 @@ try {
          offlineNotification(payload);
          break;
 
-      case "ackClearChat":
+      case "clearChat":
          clearChat(payload);
          break;
 
-      case "resClearChat":
+      case "ackClearChat":
          resClearChat(payload);
+         break;
+
+      case "blockChat":
+         blockChat(payload);
          break;
 
       default:
